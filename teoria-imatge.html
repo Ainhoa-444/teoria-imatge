@@ -1,0 +1,1883 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teoria de la Imatge — Apunts de l'Assignatura</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Unbounded:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a08;
+    --surface: #111110;
+    --surface2: #1a1a17;
+    --ink: #f0ead6;
+    --ink2: #b8b09a;
+    --accent: #e8c84a;
+    --accent2: #c4453a;
+    --accent3: #4a8fc4;
+    --accent4: #7ec44a;
+    --border: rgba(240,234,214,0.12);
+    --glow: rgba(232,200,74,0.15);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'DM Mono', monospace;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  #cursor {
+    position: fixed;
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    will-change: transform;
+    mix-blend-mode: difference;
+    top: 0; left: 0;
+  }
+  #cursor-ring {
+    position: fixed;
+    width: 32px; height: 32px;
+    border: 1.5px solid var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    will-change: transform;
+    mix-blend-mode: difference;
+    top: 0; left: 0;
+    transition: opacity 0.2s;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.2rem 2.5rem;
+    background: rgba(10,10,8,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  .nav-links {
+    display: flex;
+    gap: 0;
+    list-style: none;
+    overflow-x: auto;
+  }
+  .nav-links a {
+    color: var(--ink2);
+    text-decoration: none;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.4rem 0.8rem;
+    transition: color 0.2s;
+    white-space: nowrap;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    padding: 6rem 2rem 4rem;
+  }
+
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(240,234,214,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(240,234,214,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridFloat 20s linear infinite;
+  }
+  @keyframes gridFloat {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(60px); }
+  }
+
+  .hero-circles {
+    position: absolute; inset: 0;
+    pointer-events: none;
+  }
+  .hero-circles span {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    animation: pulse 8s ease-in-out infinite;
+  }
+  .hero-circles span:nth-child(1) { width:200px;height:200px;top:20%;left:10%;animation-delay:0s; }
+  .hero-circles span:nth-child(2) { width:400px;height:400px;top:50%;right:-5%;animation-delay:2s; }
+  .hero-circles span:nth-child(3) { width:600px;height:600px;bottom:-20%;left:30%;animation-delay:4s; }
+  @keyframes pulse {
+    0%,100% { transform: scale(1); opacity: 0.3; }
+    50% { transform: scale(1.05); opacity: 0.6; }
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    max-width: 900px;
+  }
+
+  .hero-tag {
+    display: inline-block;
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 0.35rem 1rem;
+    margin-bottom: 2rem;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 10vw, 8rem);
+    font-weight: 900;
+    line-height: 0.95;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.8s 0.15s ease both;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--accent);
+    position: relative;
+  }
+  .hero-title em::after {
+    content: '';
+    position: absolute;
+    bottom: 0.05em;
+    left: 0; right: 0;
+    height: 3px;
+    background: var(--accent);
+    animation: lineGrow 1s 1s ease both;
+    transform-origin: left;
+  }
+  @keyframes lineGrow {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
+  .hero-sub {
+    font-size: 0.85rem;
+    color: var(--ink2);
+    line-height: 1.8;
+    max-width: 500px;
+    margin: 0 auto 3rem;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+
+  .hero-scroll {
+    animation: fadeUp 0.8s 0.5s ease both;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--ink2);
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+  .scroll-line {
+    width: 1px; height: 60px;
+    background: linear-gradient(to bottom, var(--accent), transparent);
+    animation: scrollAnim 2s ease-in-out infinite;
+  }
+  @keyframes scrollAnim {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    50.01% { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* FLOATING NUMBERS */
+  .hero-numbers {
+    position: absolute;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.6rem;
+    color: var(--ink2);
+    opacity: 0.3;
+    pointer-events: none;
+  }
+  .hero-numbers span {
+    position: absolute;
+    animation: floatNum 15s ease-in-out infinite;
+  }
+  @keyframes floatNum {
+    0%,100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-20px) rotate(5deg); }
+  }
+
+  /* HERO topbar */
+  .hero-topbar {
+    position: absolute;
+    top: 5.5rem;
+    left: 0; right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 2.5rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink2);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1rem;
+    z-index: 2;
+  }
+  .hero-topbar-center { color: var(--accent); }
+
+  /* HERO author bar */
+  .hero-author {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 0; right: 0;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    border-top: 1px solid var(--border);
+    z-index: 2;
+  }
+  .hero-author-left,
+  .hero-author-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 1.2rem 2.5rem;
+  }
+  .hero-author-right { align-items: flex-end; }
+  .hero-author-divider {
+    width: 1px;
+    height: 2.5rem;
+    background: var(--border);
+    flex-shrink: 0;
+  }
+  .hero-author-label {
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .hero-author-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-style: italic;
+    color: var(--ink);
+  }
+  .hero-author-course {
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: var(--ink2);
+  }
+  #topics {
+    padding: 6rem 2.5rem;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+  }
+  .section-num {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.6rem;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    font-weight: 700;
+    font-style: italic;
+  }
+
+  .topics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+
+  .topic-card {
+    background: var(--bg);
+    padding: 2rem;
+    cursor: pointer;
+    transition: background 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .topic-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 0;
+    background: var(--card-accent, var(--accent));
+    transition: height 0.3s;
+  }
+  .topic-card:hover { background: var(--surface); }
+  .topic-card:hover::before { height: 100%; }
+
+  .card-num {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.55rem;
+    letter-spacing: 0.15em;
+    color: var(--card-accent, var(--accent));
+    margin-bottom: 1rem;
+    display: block;
+  }
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.8rem;
+    line-height: 1.2;
+  }
+  .card-desc {
+    font-size: 0.72rem;
+    color: var(--ink2);
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+  }
+  .card-cta {
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--card-accent, var(--accent));
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .card-cta::after {
+    content: '→';
+    transition: transform 0.2s;
+  }
+  .topic-card:hover .card-cta::after { transform: translateX(4px); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(10,10,8,0.95);
+    z-index: 500;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    overflow-y: auto;
+    backdrop-filter: blur(8px);
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    max-width: 800px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    animation: modalIn 0.4s ease both;
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(40px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .modal-close {
+    position: sticky;
+    top: 0;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 10;
+  }
+  .modal-close-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--ink);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    padding: 0.4rem 1rem;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+  .modal-close-btn:hover {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  .modal-body { padding: 2.5rem; }
+
+  .modal-section-tag {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--modal-accent);
+    margin-bottom: 0.5rem;
+  }
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 900;
+    font-style: italic;
+    margin-bottom: 2rem;
+    line-height: 1;
+  }
+  .modal-intro {
+    font-size: 0.9rem;
+    line-height: 1.9;
+    color: var(--ink2);
+    margin-bottom: 2rem;
+    border-left: 3px solid var(--modal-accent);
+    padding-left: 1.5rem;
+  }
+  .modal-content h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin: 2rem 0 0.8rem;
+    color: var(--modal-accent);
+  }
+  .modal-content p {
+    font-size: 0.8rem;
+    line-height: 1.9;
+    color: var(--ink2);
+    margin-bottom: 1rem;
+  }
+  .modal-content strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  /* VISUAL DIAGRAMS */
+  .diagram {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 2rem;
+    margin: 2rem 0;
+    position: relative;
+  }
+  .diagram-label {
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink2);
+    margin-bottom: 1.5rem;
+  }
+
+  /* Jakobson diagram */
+  .jakobson-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    grid-template-rows: auto auto auto;
+    gap: 1rem;
+    align-items: center;
+    justify-items: center;
+  }
+  .jak-node {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 0.8rem 1.2rem;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-align: center;
+    text-transform: uppercase;
+    color: var(--accent);
+    transition: all 0.3s;
+    cursor: default;
+  }
+  .jak-node:hover {
+    background: var(--accent);
+    color: var(--bg);
+    transform: scale(1.05);
+  }
+  .jak-node.center {
+    background: var(--surface2);
+    border-color: var(--accent);
+    color: var(--ink);
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .jak-arrow {
+    font-size: 1.2rem;
+    color: var(--border);
+    display: flex;
+    align-items: center;
+  }
+  .jak-top { grid-column: 2; grid-row: 1; }
+  .jak-bottom { grid-column: 2; grid-row: 3; }
+  .jak-left { grid-column: 1; grid-row: 2; }
+  .jak-right { grid-column: 3; grid-row: 2; }
+
+  /* Tags */
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1.5rem 0;
+  }
+  .tag {
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border: 1px solid var(--modal-accent);
+    color: var(--modal-accent);
+    padding: 0.3rem 0.8rem;
+  }
+
+  /* Timeline */
+  .timeline {
+    position: relative;
+    padding-left: 2rem;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 1px;
+    background: var(--border);
+  }
+  .timeline-item {
+    position: relative;
+    margin-bottom: 2rem;
+  }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -2rem;
+    top: 0.4rem;
+    width: 8px; height: 8px;
+    background: var(--modal-accent);
+    border-radius: 50%;
+    transform: translateX(-3.5px);
+  }
+  .timeline-step {
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--modal-accent);
+    margin-bottom: 0.3rem;
+  }
+  .timeline-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+  }
+  .timeline-text {
+    font-size: 0.75rem;
+    color: var(--ink2);
+    line-height: 1.7;
+  }
+
+  /* Hero journey visual */
+  .hero-journey {
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    padding-bottom: 1rem;
+    margin: 1.5rem 0;
+  }
+  .journey-step {
+    flex: 1;
+    min-width: 90px;
+    text-align: center;
+    position: relative;
+    padding: 1rem 0.5rem;
+  }
+  .journey-step::after {
+    content: '→';
+    position: absolute;
+    right: -0.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ink2);
+    font-size: 0.8rem;
+  }
+  .journey-step:last-child::after { display: none; }
+  .journey-icon {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+  .journey-label {
+    font-size: 0.6rem;
+    color: var(--ink2);
+    line-height: 1.4;
+  }
+
+  /* Infographic elements */
+  .info-bar {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    margin: 0.8rem 0;
+  }
+  .info-bar-label {
+    font-size: 0.65rem;
+    min-width: 120px;
+    color: var(--ink2);
+  }
+  .info-bar-track {
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .info-bar-fill {
+    height: 100%;
+    background: var(--modal-accent);
+    transition: width 1s ease;
+    width: 0;
+  }
+  .info-bar-fill.animate { /* triggered via JS */ }
+
+  /* Rhetoric figures */
+  .rhetoric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin: 1.5rem 0;
+  }
+  .rhetoric-item {
+    background: var(--bg);
+    padding: 1rem;
+    transition: background 0.2s;
+    cursor: default;
+  }
+  .rhetoric-item:hover { background: var(--surface2); }
+  .rhetoric-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.9rem;
+    font-style: italic;
+    margin-bottom: 0.3rem;
+    color: var(--modal-accent);
+  }
+  .rhetoric-def {
+    font-size: 0.65rem;
+    color: var(--ink2);
+    line-height: 1.5;
+  }
+
+  /* Perception circles */
+  .perception-visual {
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 1.5rem 0;
+  }
+  .perc-circle {
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 0.6rem;
+    letter-spacing: 0.05em;
+    cursor: default;
+    transition: transform 0.3s;
+    border: 2px solid var(--modal-accent);
+    color: var(--ink2);
+    padding: 0.5rem;
+  }
+  .perc-circle:hover { transform: scale(1.1); color: var(--ink); }
+  .perc-circle strong { font-size: 0.75rem; color: var(--modal-accent); display: block; margin-bottom: 0.2rem; }
+
+  /* Quote */
+  .pull-quote {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-style: italic;
+    font-weight: 400;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 1.5rem 0;
+    margin: 2rem 0;
+    color: var(--ink);
+    line-height: 1.5;
+    position: relative;
+  }
+  .pull-quote::before {
+    content: '"';
+    font-size: 4rem;
+    color: var(--modal-accent);
+    position: absolute;
+    top: -1rem;
+    left: -0.5rem;
+    line-height: 1;
+    opacity: 0.5;
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 3rem 2.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .footer-logo {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.7rem;
+    color: var(--accent);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+  }
+  .footer-text {
+    font-size: 0.65rem;
+    color: var(--ink2);
+  }
+
+  /* MARQUEE */
+  .marquee-wrap {
+    overflow: hidden;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 0.8rem 0;
+    margin: 4rem 0 0;
+    background: var(--surface);
+  }
+  .marquee-inner {
+    display: flex;
+    gap: 3rem;
+    animation: marquee 30s linear infinite;
+    white-space: nowrap;
+  }
+  .marquee-inner span {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.8rem;
+    font-style: italic;
+    color: var(--ink2);
+    flex-shrink: 0;
+  }
+  .marquee-inner span.accent { color: var(--accent); font-style: normal; }
+  @keyframes marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--accent); }
+
+  /* Appear animation */
+  .appear {
+    opacity: 0;
+    transform: translateY(25px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .appear.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Noise overlay */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.025;
+    pointer-events: none;
+    z-index: 9000;
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">T·I</div>
+  <ul class="nav-links">
+    <li><a href="#topics">Temes</a></li>
+    <li><a href="#" onclick="openModal('jakobson')">Jakobson</a></li>
+    <li><a href="#" onclick="openModal('visual')">Com. Visual</a></li>
+    <li><a href="#" onclick="openModal('autoria')">Autoria</a></li>
+    <li><a href="#" onclick="openModal('recepcio')">Recepció</a></li>
+    <li><a href="#" onclick="openModal('percepcio')">Percepció</a></li>
+    <li><a href="#" onclick="openModal('heroe')">Heroi</a></li>
+    <li><a href="#" onclick="openModal('infografia')">Infografia</a></li>
+    <li><a href="#" onclick="openModal('retorica')">Retòrica</a></li>
+    <li><a href="#" onclick="openModal('narrativa')">Narrativa</a></li>
+    <li><a href="#webgrafia">Webgrafia</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-circles">
+    <span></span><span></span><span></span>
+  </div>
+
+  <!-- Top bar: assignatura + any -->
+  <div class="hero-topbar">
+    <span class="hero-topbar-left" style="animation:fadeUp 0.6s 0s ease both">Teoria de la Imatge</span>
+    <span class="hero-topbar-center" style="animation:fadeUp 0.6s 0.1s ease both">✦</span>
+    <span class="hero-topbar-right" style="animation:fadeUp 0.6s 0.2s ease both">2026</span>
+  </div>
+
+  <!-- Central content -->
+  <div class="hero-content">
+    <div class="hero-tag" style="animation:fadeUp 0.8s 0.2s ease both">Apunts complets de l'assignatura</div>
+    <h1 class="hero-title" style="animation:fadeUp 0.8s 0.35s ease both">La <em>imatge</em><br>ho diu tot</h1>
+    <p class="hero-sub" style="animation:fadeUp 0.8s 0.5s ease both">Explora els conceptes fonamentals de la comunicació visual, des del model de Jakobson fins al viatge de l'heroi.</p>
+    <div class="hero-scroll" style="animation:fadeUp 0.8s 0.65s ease both">
+      <div class="scroll-line"></div>
+      Desplaça't
+    </div>
+  </div>
+
+  <!-- Bottom author bar -->
+  <div class="hero-author">
+    <div class="hero-author-left" style="animation:fadeUp 0.6s 0.5s ease both">
+      <span class="hero-author-label">Autora</span>
+      <span class="hero-author-name">Ainhoa Quevedo García</span>
+    </div>
+    <div class="hero-author-divider"></div>
+    <div class="hero-author-right" style="animation:fadeUp 0.6s 0.6s ease both">
+      <span class="hero-author-label">Curs</span>
+      <span class="hero-author-course">1r GINT · 2025–2026</span>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-inner">
+    <span class="accent">—</span>
+    <span>Model de Jakobson</span>
+    <span class="accent">✦</span>
+    <span>Comunicació Visual</span>
+    <span class="accent">—</span>
+    <span>Autor i Autoria</span>
+    <span class="accent">✦</span>
+    <span>Teoria de la Recepció</span>
+    <span class="accent">—</span>
+    <span>Percepció Visual</span>
+    <span class="accent">✦</span>
+    <span>El Viatge de l'Heroi</span>
+    <span class="accent">—</span>
+    <span>Infografies</span>
+    <span class="accent">✦</span>
+    <span>Retòrica Visual</span>
+    <span class="accent">—</span>
+    <span>Narrativa</span>
+    <span class="accent">✦</span>
+    <!-- repeat -->
+    <span class="accent">—</span>
+    <span>Model de Jakobson</span>
+    <span class="accent">✦</span>
+    <span>Comunicació Visual</span>
+    <span class="accent">—</span>
+    <span>Autor i Autoria</span>
+    <span class="accent">✦</span>
+    <span>Teoria de la Recepció</span>
+    <span class="accent">—</span>
+    <span>Percepció Visual</span>
+    <span class="accent">✦</span>
+    <span>El Viatge de l'Heroi</span>
+    <span class="accent">—</span>
+    <span>Infografies</span>
+    <span class="accent">✦</span>
+    <span>Retòrica Visual</span>
+    <span class="accent">—</span>
+    <span>Narrativa</span>
+    <span class="accent">✦</span>
+  </div>
+</div>
+
+<!-- TOPICS GRID -->
+<section id="topics">
+  <div class="section-header appear">
+    <span class="section-num">— 01</span>
+    <h2 class="section-title">Tots els temes</h2>
+  </div>
+  <div class="topics-grid">
+    <div class="topic-card appear" style="--card-accent: #e8c84a" onclick="openModal('jakobson')">
+      <span class="card-num">01 — Jakobson</span>
+      <h3 class="card-title">Model de Jakobson</h3>
+      <p class="card-desc">Els sis elements del procés comunicatiu i les seves funcions del llenguatge. La base de tota comunicació.</p>
+      <span class="card-cta">Explorar</span>
+    </div>
+    <div class="topic-card appear" style="--card-accent: #c4453a" onclick="openModal('visual')">
+      <span class="card-num">02 — Visual</span>
+      <h3 class="card-title">Comunicació Visual</h3>
+      <p class="card-desc">Com transmetem significats a través d'imatges, símbols, colors i formes. El llenguatge sense paraules.</p>
+      <span class="card-cta">Explorar</span>
+    </div>
+    <div class="topic-card appear" style="--card-accent: #4a8fc4" onclick="openModal('autoria')">
+      <span class="card-num">03 — Autoria</span>
+      <h3 class="card-title">Autor i Autoria</h3>
+      <p class="card-desc">La mort de l'autor, la identitat creativa, qui controla el significat d'una obra un cop creada.</p>
+      <span class="card-cta">Explorar</span>
+    </div>
+    <div class="topic-card appear" style="--card-accent: #7ec44a" onclick="openModal('recepcio')">
+      <span class="card-num">04 — Recepció</span>
+      <h3 class="card-title">Teoria de la Recepció</h3>
+      <p class="card-desc">El paper actiu del receptor. Com l'audiència construeix el significat a partir de la seva experiència.</p>
+      <span class="card-cta">Explorar</span>
+    </div>
+    <div class="topic-card appear" style="--card-accent: #c47ac4" onclick="openModal('percepcio')">
+      <span class="card-num">05 — Percepció</span>
+      <h3 class="card-title">Percepció Visual</h3>
+      <p class="card-desc">Com el cervell processa la realitat visual. Gestalt, il·lusions, profunditat i organització perceptiva.</p>
+      <span class="card-cta">Explorar</span>
+    </div>
+    <div class="topic-card appear" style="--card-accent: #c4893a" onclick="openModal('heroe')">
+      <span class="card-num">06 — Heroi</span>
+      <h3 class="card-title">El Viatge de l'Heroi</h3>
+      <p class="card-desc">El monomite de Campbell. L'estructura narrativa universal que apareix en totes les cultures i mitjans.</p>
+      <span class="card-cta">Explorar</span>
+    </div>
+    <div class="topic-card appear" style="--card-accent: #4ac4b8" onclick="openModal('infografia')">
+      <span class="card-num">07 — Infografia</span>
+      <h3 class="card-title">Les Infografies</h3>
+      <p class="card-desc">Visualitzar dades i informació de manera clara, atractiva i eficaç. Principis del disseny informatiu.</p>
+      <span class="card-cta">Explorar</span>
+    </div>
+    <div class="topic-card appear" style="--card-accent: #e87ac4" onclick="openModal('retorica')">
+      <span class="card-num">08 — Retòrica</span>
+      <h3 class="card-title">Retòrica Visual</h3>
+      <p class="card-desc">Les figures retòriques aplicades a la imatge: metàfora, metonímia, hipèrbole. Persuadir sense paraules.</p>
+      <span class="card-cta">Explorar</span>
+    </div>
+    <div class="topic-card appear" style="--card-accent: #e8a84a" onclick="openModal('narrativa')">
+      <span class="card-num">09 — Narrativa</span>
+      <h3 class="card-title">Narrativa Visual</h3>
+      <p class="card-desc">Com contem històries amb imatges. El temps, l'espai, el punt de vista i l'estructura narrativa visual.</p>
+      <span class="card-cta">Explorar</span>
+    </div>
+  </div>
+</section>
+
+<!-- WEBGRAFIA -->
+<section id="webgrafia" style="padding: 6rem 2.5rem; max-width: 1400px; margin: 0 auto;">
+  <div class="section-header appear">
+    <span class="section-num">— 10</span>
+    <h2 class="section-title">Webgrafia</h2>
+  </div>
+
+  <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border);" class="appear">
+
+    <!-- Bloc 1 -->
+    <div style="background:var(--bg); padding: 2rem;">
+      <div style="font-size:0.55rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--accent); margin-bottom:1rem;">Comunicació i Semiótica</div>
+      <ul style="list-style:none; display:flex; flex-direction:column; gap:0.8rem;">
+        <li style="font-size:0.72rem; line-height:1.6; color:var(--ink2);">
+          Stanford Encyclopedia of Philosophy — <em>Signs and Meaning</em><br>
+          <a href="https://plato.stanford.edu/entries/signs-communication/" target="_blank" style="color:var(--accent); font-size:0.65rem; word-break:break-all;">plato.stanford.edu/entries/signs-communication</a>
+        </li>
+        <li style="font-size:0.72rem; line-height:1.6; color:var(--ink2);">
+          Semiotics for Beginners — Daniel Chandler<br>
+          <a href="https://www.aber.ac.uk/media/Documents/S4B/" target="_blank" style="color:var(--accent); font-size:0.65rem; word-break:break-all;">aber.ac.uk/media/Documents/S4B</a>
+        </li>
+        <li style="font-size:0.72rem; line-height:1.6; color:var(--ink2);">
+          Roman Jakobson — Wikipedia (EN)<br>
+          <a href="https://en.wikipedia.org/wiki/Roman_Jakobson" target="_blank" style="color:var(--accent); font-size:0.65rem; word-break:break-all;">en.wikipedia.org/wiki/Roman_Jakobson</a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Bloc 2 -->
+    <div style="background:var(--bg); padding: 2rem;">
+      <div style="font-size:0.55rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--accent); margin-bottom:1rem;">Teoria de la Recepció i Autoria</div>
+      <ul style="list-style:none; display:flex; flex-direction:column; gap:0.8rem;">
+        <li style="font-size:0.72rem; line-height:1.6; color:var(--ink2);">
+          "The Death of the Author" — Barthes (text complet)<br>
+          <a href="https://writing.upenn.edu/library/Barthes-Roland_Death-of-the-Author.pdf" target="_blank" style="color:var(--accent); font-size:0.65rem; word-break:break-all;">writing.upenn.edu — Barthes, Death of the Author</a>
+        </li>
+        <li style="font-size:0.72rem; line-height:1.6; color:var(--ink2);">
+          Stuart Hall — Encoding/Decoding (resum)<br>
+          <a href="https://www.birmingham.ac.uk/documents/college-artslaw/history/cccs/stencilled-occasional-papers/1to8and11to24and38to48/OccasionalPaper7.pdf" target="_blank" style="color:var(--accent); font-size:0.65rem; word-break:break-all;">Birmingham CCCS — Stencilled Papers</a>
+        </li>
+        <li style="font-size:0.72rem; line-height:1.6; color:var(--ink2);">
+          Hans Robert Jauss i l'estètica de la recepció<br>
+          <a href="https://www.jstor.org/stable/468585" target="_blank" style="color:var(--accent); font-size:0.65rem; word-break:break-all;">JSTOR — New Literary History, Jauss (1970)</a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Bloc 3 -->
+    <div style="background:var(--bg); padding: 2rem;">
+      <div style="font-size:0.55rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--accent); margin-bottom:1rem;">Percepció Visual i Gestalt</div>
+      <ul style="list-style:none; display:flex; flex-direction:column; gap:0.8rem;">
+        <li style="font-size:0.72rem; line-height:1.6; color:var(--ink2);">
+          Gestalt Principles of Design — 99designs<br>
+          <a href="https://99designs.com/blog/tips/gestalt-principles/" target="_blank" style="color:var(--accent); font-size:0.65rem; word-break:break-all;">99designs.com/blog/tips/gestalt-principles</a>
+        </li>
+        <li style="font-size:0.72rem; line-height:1.6; color:var(--ink2);">
+          Visual Perception — Interaction Design Foundation<br>
+          <a href="https://www.interaction-design.org/literature/topics/visual-perception" target="_blank" style="color:var(--accent); font-size:0.65rem; word-break:break-all;">interaction-design.org — Visual Perception</a>
+        </li>
+        <li style="font-size:0.72rem; line-height:1.6; color:var(--ink2);">
+          Optical Illusions and Visual Phenomena — Michael Bach<br>
+          <a href="https://michaelbach.de/ot/" target="_blank" style="color:var(--accent); font-size:0.65rem; word-break:break-all;">michaelbach.de/ot</a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Bloc 4 -->
+    <div style="background:var(--bg); padding: 2rem;">
+      <div style="font-size:0.55rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--accent); margin-bottom:1rem;">Viatge de l'Heroi i Narrativa</div>
+      <ul style="list-style:none; display:flex; flex-direction:column; gap:0.8rem;">
+        <li style="font-size:0.72rem; line-height:1.6; color:var(--ink2);">
+          The Hero's Journey — Joseph Campbell Foundation<br>
+          <a href="https://www.jcf.org/learn/joseph-campbell-heros-journey/" target="_blank" style="color:var(--accent); font-size:0.65rem; word-break:break-all;">jcf.org/learn/joseph-campbell-heros-journey</a>
+        </li>
+        <li style="font-size:0.72rem; line-height:1.6; color:var(--ink2);">
+          Scott McCloud — Understanding Comics (ressenya)<br>
+          <a href="https://scottmccloud.com/2-print/1-uc/" target="_blank" style="color:var(--accent); font-size:0.65rem; word-break:break-all;">scottmccloud.com/2-print/1-uc</a>
+        </li>
+        <li style="font-size:0.72rem; line-height:1.6; color:var(--ink2);">
+          Narratology: Introduction to the Theory of Narrative — Mieke Bal<br>
+          <a href="https://www.utpjournals.press/doi/book/10.3138/9781442672765" target="_blank" style="color:var(--accent); font-size:0.65rem; word-break:break-all;">utpjournals.press — Mieke Bal</a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Bloc 5 -->
+    <div style="background:var(--bg); padding: 2rem;">
+      <div style="font-size:0.55rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--accent); margin-bottom:1rem;">Infografia i Visualització de Dades</div>
+      <ul style="list-style:none; display:flex; flex-direction:column; gap:0.8rem;">
+        <li style="font-size:0.72rem; line-height:1.6; color:var(--ink2);">
+          Edward Tufte — The Visual Display of Quantitative Information<br>
+          <a href="https://www.edwardtufte.com/tufte/books_vdqi" target="_blank" style="color:var(--accent); font-size:0.65rem; word-break:break-all;">edwardtufte.com/tufte/books_vdqi</a>
+        </li>
+        <li style="font-size:0.72rem; line-height:1.6; color:var(--ink2);">
+          Datawrapper — The Data Visualization Catalogue<br>
+          <a href="https://datavizcatalogue.com/" target="_blank" style="color:var(--accent); font-size:0.65rem; word-break:break-all;">datavizcatalogue.com</a>
+        </li>
+        <li style="font-size:0.72rem; line-height:1.6; color:var(--ink2);">
+          Information is Beautiful — David McCandless<br>
+          <a href="https://informationisbeautiful.net/" target="_blank" style="color:var(--accent); font-size:0.65rem; word-break:break-all;">informationisbeautiful.net</a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Bloc 6 -->
+    <div style="background:var(--bg); padding: 2rem;">
+      <div style="font-size:0.55rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--accent); margin-bottom:1rem;">Retòrica Visual i Disseny</div>
+      <ul style="list-style:none; display:flex; flex-direction:column; gap:0.8rem;">
+        <li style="font-size:0.72rem; line-height:1.6; color:var(--ink2);">
+          Visual Rhetoric — Purdue OWL<br>
+          <a href="https://owl.purdue.edu/owl/general_writing/visual_rhetoric/index.html" target="_blank" style="color:var(--accent); font-size:0.65rem; word-break:break-all;">owl.purdue.edu — Visual Rhetoric</a>
+        </li>
+        <li style="font-size:0.72rem; line-height:1.6; color:var(--ink2);">
+          Ads of the World — arxiu de publicitat<br>
+          <a href="https://www.adsoftheworld.com/" target="_blank" style="color:var(--accent); font-size:0.65rem; word-break:break-all;">adsoftheworld.com</a>
+        </li>
+        <li style="font-size:0.72rem; line-height:1.6; color:var(--ink2);">
+          The Anatomy of Typography — Fonts In Use<br>
+          <a href="https://fontsinuse.com/" target="_blank" style="color:var(--accent); font-size:0.65rem; word-break:break-all;">fontsinuse.com</a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Bloc 7: eines IA -->
+    <div style="background:var(--bg); padding: 2rem;">
+      <div style="font-size:0.55rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--accent); margin-bottom:1rem;">Eines d'IA i Desenvolupament Web</div>
+      <ul style="list-style:none; display:flex; flex-direction:column; gap:0.8rem;">
+        <li style="font-size:0.72rem; line-height:1.6; color:var(--ink2);">
+          Claude (Anthropic) — eina principal de generació<br>
+          <a href="https://claude.ai" target="_blank" style="color:var(--accent); font-size:0.65rem;">claude.ai</a>
+        </li>
+        <li style="font-size:0.72rem; line-height:1.6; color:var(--ink2);">
+          MDN Web Docs — referència HTML/CSS/JS<br>
+          <a href="https://developer.mozilla.org" target="_blank" style="color:var(--accent); font-size:0.65rem;">developer.mozilla.org</a>
+        </li>
+        <li style="font-size:0.72rem; line-height:1.6; color:var(--ink2);">
+          Google Fonts — tipografies utilitzades<br>
+          <a href="https://fonts.google.com" target="_blank" style="color:var(--accent); font-size:0.65rem;">fonts.google.com</a>
+        </li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Teoria de la Imatge</div>
+  <p class="footer-text">Ainhoa Quevedo García · 1r GINT · 2025–2026</p>
+</footer>
+
+<!-- =================== MODALS =================== -->
+
+<!-- JAKOBSON -->
+<div class="modal-overlay" id="modal-jakobson" style="--modal-accent: #e8c84a">
+  <div class="modal">
+    <div class="modal-close">
+      <span style="font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;color:#e8c84a">01 — Model de Jakobson</span>
+      <button class="modal-close-btn" onclick="closeModal('jakobson')">✕ Tancar</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-section-tag">Lingüística · Comunicació</p>
+      <h2 class="modal-title">Model de Jakobson</h2>
+      <p class="modal-intro">Roman Jakobson (1896–1982) va proposar un model de comunicació que identifica sis elements fonamentals i, per a cadascun, una funció lingüística específica. És la base per entendre com funciona qualsevol acte comunicatiu, sigui verbal o visual.</p>
+
+      <div class="modal-content">
+        <h3>Els sis elements del model</h3>
+        <p>Tot acte de comunicació implica sis components que interactuen de manera simultània. Jakobson va demostrar que la funció dominant en cada missatge determina el <strong>tipus de comunicació</strong> que s'està produint.</p>
+
+        <div class="diagram">
+          <div class="diagram-label">// esquema interactiu — passa el ratolí per sobre</div>
+          <div class="jakobson-grid">
+            <div class="jak-node jak-top" title="Context: la realitat referida">CONTEXT<br><span style="font-size:0.5rem;color:#888;font-style:italic">Funció referencial</span></div>
+            <div class="jak-node jak-left" title="Emissor: qui envia el missatge">EMISSOR<br><span style="font-size:0.5rem;color:#888;font-style:italic">Funció emotiva</span></div>
+            <div class="jak-node center">MISSATGE<br><span style="font-size:0.5rem;font-style:italic">Funció poètica</span></div>
+            <div class="jak-node jak-right" title="Receptor: qui rep el missatge">RECEPTOR<br><span style="font-size:0.5rem;color:#888;font-style:italic">Funció conativa</span></div>
+            <div class="jak-node jak-bottom" title="Canal: mitjà de transmissió">CANAL<br><span style="font-size:0.5rem;color:#888;font-style:italic">Funció fàtica</span></div>
+          </div>
+          <p style="font-size:0.6rem;color:#888;text-align:center;margin-top:1rem;">+ CODI (funció metalingüística)</p>
+        </div>
+
+        <h3>Les sis funcions del llenguatge</h3>
+
+        <div class="tag-list">
+          <span class="tag">Referencial</span>
+          <span class="tag">Emotiva</span>
+          <span class="tag">Conativa</span>
+          <span class="tag">Fàtica</span>
+          <span class="tag">Metalingüística</span>
+          <span class="tag">Poètica</span>
+        </div>
+
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-step">Context → Funció</div>
+            <div class="timeline-title">Referencial o Denotativa</div>
+            <div class="timeline-text">Orientada cap al <strong>context</strong>. Transmet informació objectiva sobre la realitat. "Avui fa 20 graus." És la funció dominant en notícies i textos científics.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-step">Emissor → Funció</div>
+            <div class="timeline-title">Emotiva o Expressiva</div>
+            <div class="timeline-text">Centrada en l'<strong>emissor</strong>. Expressa les emocions, actituds i estats interns de qui comunica. "Quina tristesa!" La fotografia documental usa molt aquesta funció.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-step">Receptor → Funció</div>
+            <div class="timeline-title">Conativa o Apel·lativa</div>
+            <div class="timeline-text">Orientada al <strong>receptor</strong>. Pretén influir en el comportament o pensament de l'audiència. La publicitat és l'exemple paradigmàtic.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-step">Canal → Funció</div>
+            <div class="timeline-title">Fàtica</div>
+            <div class="timeline-text">Centrada en el <strong>canal</strong>. Serveix per establir, mantenir o interrompre la comunicació. "Hola? M'escoltes?" En imatge, és el contacte visual directe.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-step">Codi → Funció</div>
+            <div class="timeline-title">Metalingüística</div>
+            <div class="timeline-text">Orientada al <strong>codi</strong> mateix. Parla sobre el propi llenguatge. "Aquesta paraula significa..." El disseny que reflexiona sobre el disseny.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-step">Missatge → Funció</div>
+            <div class="timeline-title">Poètica o Estètica</div>
+            <div class="timeline-text">Centrada en el <strong>missatge</strong> per si mateix. L'atenció recau en la forma, l'estètica, el ritme. L'art, la poesia, el cinema d'autor prioritzen aquesta funció.</div>
+          </div>
+        </div>
+
+        <div class="pull-quote">La funció poètica projecta el principi d'equivalència de l'eix de la selecció sobre l'eix de la combinació.</div>
+
+        <h3>Aplicació a la comunicació visual</h3>
+        <p>El model de Jakobson és extrapolable a qualsevol sistema semiòtic, incloent la imatge. En una fotografia de premsa <strong>(referencial)</strong>, en un selfie <strong>(emotiva)</strong>, en un anunci <strong>(conativa)</strong>, en un meme que parla de memes <strong>(metalingüística)</strong>.</p>
+        <p>La clau és que <strong>totes les funcions coexisteixen</strong> en qualsevol missatge, però una d'elles és dominant i determina la intenció comunicativa principal.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- COMUNICACIÓ VISUAL -->
+<div class="modal-overlay" id="modal-visual" style="--modal-accent: #c4453a">
+  <div class="modal">
+    <div class="modal-close">
+      <span style="font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;color:#c4453a">02 — Comunicació Visual</span>
+      <button class="modal-close-btn" onclick="closeModal('visual')">✕ Tancar</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-section-tag">Semiótica · Disseny · Significat</p>
+      <h2 class="modal-title">Comunicació Visual</h2>
+      <p class="modal-intro">La comunicació visual és el procés de transmetre missatges, idees i emocions a través d'elements visuals: formes, colors, tipografies, imatges i la seva disposició espacial. És un sistema de signes que té la seva pròpia gramàtica.</p>
+
+      <div class="modal-content">
+        <h3>El signe visual: Saussure i Peirce</h3>
+        <p>Ferdinand de <strong>Saussure</strong> va definir el signe com la unió d'un significant (la imatge sonora/visual) i un significat (el concepte mental). Però és <strong>Charles Sanders Peirce</strong> qui aporta la tricotomia més útil per a la imatge:</p>
+
+        <div class="rhetoric-grid" style="grid-template-columns: repeat(3, 1fr);">
+          <div class="rhetoric-item">
+            <div class="rhetoric-name">Icona</div>
+            <div class="rhetoric-def">S'assembla al referent per similitud. Una fotografia, un retrat, un mapa.</div>
+          </div>
+          <div class="rhetoric-item">
+            <div class="rhetoric-name">Índex</div>
+            <div class="rhetoric-def">Relació de causa-efecte amb el referent. El fum com a senyal de foc. L'empremta dactilar.</div>
+          </div>
+          <div class="rhetoric-item">
+            <div class="rhetoric-name">Símbol</div>
+            <div class="rhetoric-def">Relació arbitrària, cultural, convencional. La colom com a pau. Les banderes.</div>
+          </div>
+        </div>
+
+        <h3>Denotació i connotació</h3>
+        <p><strong>Denotació</strong> és el significat literal, objectiu, el primer nivell de lectura d'una imatge. <strong>Connotació</strong> és el significat cultural, emocional, subjectiu que s'activa en un segon nivell de lectura, depenent del context i del receptor.</p>
+        <p>Roland <strong>Barthes</strong> va estudiar intensament aquesta distinció: una rosa pot denotar una flor vermella, però connota amor, romanticisme, passió o fins i tot el Partit Socialista, depenent del context.</p>
+
+        <h3>Elements del llenguatge visual</h3>
+
+        <div class="info-bar">
+          <span class="info-bar-label">Punt i línia</span>
+          <div class="info-bar-track"><div class="info-bar-fill" style="width:85%"></div></div>
+        </div>
+        <div class="info-bar">
+          <span class="info-bar-label">Forma i contorn</span>
+          <div class="info-bar-track"><div class="info-bar-fill" style="width:90%"></div></div>
+        </div>
+        <div class="info-bar">
+          <span class="info-bar-label">Color i llum</span>
+          <div class="info-bar-track"><div class="info-bar-fill" style="width:95%"></div></div>
+        </div>
+        <div class="info-bar">
+          <span class="info-bar-label">Textura</span>
+          <div class="info-bar-track"><div class="info-bar-fill" style="width:70%"></div></div>
+        </div>
+        <div class="info-bar">
+          <span class="info-bar-label">Espai i composició</span>
+          <div class="info-bar-track"><div class="info-bar-fill" style="width:88%"></div></div>
+        </div>
+        <div class="info-bar">
+          <span class="info-bar-label">Moviment i temps</span>
+          <div class="info-bar-track"><div class="info-bar-fill" style="width:75%"></div></div>
+        </div>
+
+        <h3>La psicologia del color</h3>
+        <p>El color no és neutral: activa respostes emocionals, culturals i fisiològiques. <strong>Vermell</strong>: urgència, perill, passió. <strong>Blau</strong>: confiança, fred, tecnologia. <strong>Verd</strong>: natura, salut, ecologia. <strong>Groc</strong>: alegria, atenció, advertència.</p>
+        <p>Però els significats del color <strong>varien segons la cultura</strong>: el blanc simbolitza puresa a Occident i dol en moltes cultures asiàtiques.</p>
+
+        <div class="pull-quote">La imatge no il·lustra el text: el text amplifica un dels significats possibles de la imatge.</div>
+
+        <h3>La composició: guiar la mirada</h3>
+        <p>La regla dels terços, els punts de fuga, el vector de mirada, l'equilibri visual, el pes compositiu... Tots aquests elements determinen com els ulls del receptor recorren la imatge i quina jerarquia de lectura es construeix.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AUTORIA -->
+<div class="modal-overlay" id="modal-autoria" style="--modal-accent: #4a8fc4">
+  <div class="modal">
+    <div class="modal-close">
+      <span style="font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;color:#4a8fc4">03 — Autor i Autoria</span>
+      <button class="modal-close-btn" onclick="closeModal('autoria')">✕ Tancar</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-section-tag">Teoria Literària · Filosofia · Identitat</p>
+      <h2 class="modal-title">Autor i Autoria</h2>
+      <p class="modal-intro">Qui controla el significat d'una obra? L'autor que la va crear, o el públic que la llegeix? Aquesta pregunta ha generat un dels debats més fascinants de la teoria cultural del segle XX.</p>
+
+      <div class="modal-content">
+        <h3>La mort de l'autor: Roland Barthes (1968)</h3>
+        <p>En el seu assaig fundacional, <strong>Roland Barthes</strong> proclama que la mort de l'autor és necessària per al naixement del lector. L'autor no ha de ser l'autoritat última del significat de la seva obra: un cop el text (o la imatge) és publicat, l'autor desapareix i el receptor és lliure d'interpretar.</p>
+        <p>Barthes s'oposa al que anomena la <strong>"tirannia de l'autor"</strong>, la creença que cal conèixer la intenció de l'autor per entendre l'obra. Per a ell, l'obra és un "espai de múltiples dimensions" on conviuen diverses escriptures.</p>
+
+        <div class="pull-quote">Un text no és una línia de paraules que allibera un únic significat 'teològic' (el missatge del Déu-Autor), sinó un espai multidimensional.</div>
+
+        <h3>La funció autor: Michel Foucault (1969)</h3>
+        <p><strong>Michel Foucault</strong> respon a Barthes preguntant: si l'autor ha mort, qui ocupa el seu lloc? Proposa el concepte de <strong>"funció autor"</strong>: no es tracta d'una persona real, sinó d'una construcció discursiva, una funció del text que organitza i limita la interpretació.</p>
+        <p>La funció autor varia segons les èpoques i els discursos. En ciència, el nom de l'autor és menys important que la verificabilitat dels resultats. En literatura, el nom de l'autor és una marca que organitza el sentit.</p>
+
+        <h3>L'autoria col·lectiva i l'era digital</h3>
+        <p>Internet i les xarxes socials han transformat radicalment el concepte d'autoria. Els memes, el fan fiction, els remixes, l'art generatiu amb IA... plantegen preguntes noves:</p>
+
+        <div class="rhetoric-grid">
+          <div class="rhetoric-item">
+            <div class="rhetoric-name">Remix</div>
+            <div class="rhetoric-def">Quan una obra és modificada i redistribuïda, qui és l'autor de la nova versió?</div>
+          </div>
+          <div class="rhetoric-item">
+            <div class="rhetoric-name">IA Generativa</div>
+            <div class="rhetoric-def">Una imatge creada per IA: qui és l'autor? L'usuari, el programador, la IA?</div>
+          </div>
+          <div class="rhetoric-item">
+            <div class="rhetoric-name">Crowdsourcing</div>
+            <div class="rhetoric-def">Obres creades col·lectivament, sense un centre d'autoria clar.</div>
+          </div>
+          <div class="rhetoric-item">
+            <div class="rhetoric-name">Anonimat</div>
+            <div class="rhetoric-def">Banksy, 4chan, obres sense autor. Canvia el significat de l'obra?</div>
+          </div>
+        </div>
+
+        <h3>Autoria i drets d'autor</h3>
+        <p>La qüestió de l'autoria no és només filosòfica: té implicacions <strong>legals i econòmiques</strong>. El copyright protegeix l'obra durant tota la vida de l'autor més 70 anys. Les llicències Creative Commons han obert noves formes d'entendre la propietat intel·lectual en l'era digital.</p>
+
+        <h3>L'autor implicat</h3>
+        <p>El teòric <strong>Wayne C. Booth</strong> va proposar el concepte d'"autor implicat" (implied author): la imatge de l'autor que el lector construeix a partir de l'obra, que pot diferir molt de l'autor real. Llegim l'obra i imaginem qui l'ha escrit, i aquesta imatge guia la nostra interpretació.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TEORIA DE LA RECEPCIÓ -->
+<div class="modal-overlay" id="modal-recepcio" style="--modal-accent: #7ec44a">
+  <div class="modal">
+    <div class="modal-close">
+      <span style="font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;color:#7ec44a">04 — Teoria de la Recepció</span>
+      <button class="modal-close-btn" onclick="closeModal('recepcio')">✕ Tancar</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-section-tag">Hermenèutica · Estètica · Lector</p>
+      <h2 class="modal-title">Teoria de la Recepció</h2>
+      <p class="modal-intro">La teoria de la recepció situa el receptor al centre del procés comunicatiu. El significat no resideix en l'obra, sinó que es crea en el moment en què un lector/espectador actiu interactua amb ella.</p>
+
+      <div class="modal-content">
+        <h3>L'Escola de Constança</h3>
+        <p>Als anys 60, a la Universitat de Constança (Alemanya), <strong>Hans Robert Jauss</strong> i <strong>Wolfgang Iser</strong> van fundar la teoria de la recepció com a corrent acadèmic. La seva premissa: una obra literària no existeix de manera aïllada, sinó que es realitza plenament en el procés de lectura.</p>
+
+        <h3>Jauss: l'horitzó d'expectatives</h3>
+        <p>Jauss introdueix el concepte d'<strong>horitzó d'expectatives</strong>: el conjunt de normes, convencions, experiències prèvies i coneixements que un lector porta a la lectura d'una obra. Una obra pot:</p>
+
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-step">Resposta A</div>
+            <div class="timeline-title">Confirmar l'horitzó</div>
+            <div class="timeline-text">L'obra compleix les expectatives del públic. Produeix satisfacció i entreteniment. Gèneres populars com la novel·la romàntica o el thriller funcionen així.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-step">Resposta B</div>
+            <div class="timeline-title">Trencar l'horitzó</div>
+            <div class="timeline-text">L'obra sorprèn, desafia i obliga el receptor a ampliar el seu marc interpretatiu. Associat a l'art d'avantguarda i la innovació artística. Jauss ho valora positivament: indica "distància estètica".</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-step">Resposta C</div>
+            <div class="timeline-title">Canviar l'horitzó</div>
+            <div class="timeline-text">Amb el temps, les obres trencadores acaben sent assimilades i incorporades al nou horitzó d'expectatives de les generacions futures.</div>
+          </div>
+        </div>
+
+        <h3>Iser: el lector implícit i els buits del text</h3>
+        <p><strong>Wolfgang Iser</strong> proposa que tot text conté <strong>buits</strong> (Leerstellen): espais d'indeterminació que el lector ha d'omplir activament amb la seva imaginació i interpretació. L'obra literària/visual no ho diu tot: deixa espais oberts que el receptor completa.</p>
+        <p>El <strong>lector implícit</strong> és el lector ideal que el text pressuposa: el que té les competències necessàries per llegir-lo correctament, però que en la pràctica mai coincideix exactament amb el lector real.</p>
+
+        <h3>Umberto Eco: l'obra oberta</h3>
+        <p><strong>Umberto Eco</strong> a <em>Opera aperta</em> (1962) distingeix entre obres "obertes" (que proposen múltiples interpretacions igualment vàlides) i obres "tancades" (que guien el receptor cap a una interpretació única). Cap obra és completament oberta ni completament tancada: existeix un espectre.</p>
+
+        <div class="pull-quote">Cada lectura és una performance única i irrepetible, com cada execució d'una partitura musical és diferent de les altres.</div>
+
+        <h3>Stuart Hall: codificació/decodificació</h3>
+        <p>El teòric cultural <strong>Stuart Hall</strong> aplica la teoria de la recepció als mitjans de comunicació de masses. El seu model de codificació/decodificació proposa tres posicions del lector:</p>
+        <div class="tag-list">
+          <span class="tag">Lectura dominant (hegemònica)</span>
+          <span class="tag">Lectura negociada</span>
+          <span class="tag">Lectura oposicional</span>
+        </div>
+        <p>La <strong>lectura dominant</strong> accepta el significat preferent del missatge. La <strong>negociada</strong> accepta parcialment. L'<strong>oposicional</strong> rebutja el significat dominant i en construeix un de contrari.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PERCEPCIÓ VISUAL -->
+<div class="modal-overlay" id="modal-percepcio" style="--modal-accent: #c47ac4">
+  <div class="modal">
+    <div class="modal-close">
+      <span style="font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;color:#c47ac4">05 — Percepció Visual</span>
+      <button class="modal-close-btn" onclick="closeModal('percepcio')">✕ Tancar</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-section-tag">Psicologia · Neurociència · Gestalt</p>
+      <h2 class="modal-title">Percepció Visual</h2>
+      <p class="modal-intro">La percepció visual no és una còpia passiva de la realitat: és una construcció activa del cervell. Veiem el que el nostre cervell interpreta, no el que "realment" hi ha davant nostre.</p>
+
+      <div class="modal-content">
+        <h3>La psicologia de la Gestalt</h3>
+        <p>La Gestalt (<em>forma</em> en alemany) és una escola de psicologia alemanya dels anys 20 que va estudiar com organitzem les percepcions visuals en totalitats coherents. La seva premissa: <strong>el tot és més que la suma de les parts</strong>.</p>
+
+        <div class="perception-visual">
+          <div class="perc-circle"><strong>Figura/Fons</strong>Separem l'objecte principal del seu entorn</div>
+          <div class="perc-circle"><strong>Pregnança</strong>Preferim les formes més simples i regulars</div>
+          <div class="perc-circle"><strong>Proximitat</strong>El que és a prop es percep com a grup</div>
+          <div class="perc-circle"><strong>Similitud</strong>Els elements semblants s'agrupen</div>
+          <div class="perc-circle"><strong>Continuïtat</strong>Seguim les línies de manera natural</div>
+          <div class="perc-circle"><strong>Tancament</strong>Completem les formes incompletes</div>
+        </div>
+
+        <h3>El sistema visual humà</h3>
+        <p>Els nostres ulls no veuen de manera uniforme: la <strong>fòvea</strong>, la zona central de la retina, té una resolució molt superior a la perifèria. Quan mirem una imatge, els ulls fan <strong>sacàdes</strong> (moviments ràpids i bruscos) per explorar-la, aturant-se en punts d'alt interès visual.</p>
+        <p>El <strong>seguiment ocular</strong> (eye tracking) ha demostrat que les persones tendim a fixar-nos primer en les cares, els textos i les zones d'alt contrast.</p>
+
+        <h3>Percepció del color</h3>
+        <p>El sistema visual humà percep el color gràcies als <strong>cons</strong> de la retina (n'hi ha de tres tipus: sensibles al vermell, verd i blau). Però la percepció del color és relativa: el mateix color sembla diferent depenent del context cromàtic que l'envolta (simultaniïtat simultani, de Chevreul).</p>
+
+        <div class="diagram" style="text-align:center;padding:3rem">
+          <div class="diagram-label">// il·lusió de contrast simultani</div>
+          <div style="display:flex;gap:2rem;justify-content:center;align-items:center;margin:1rem 0;">
+            <div style="background:#888;width:80px;height:80px;display:flex;align-items:center;justify-content:center;">
+              <div style="background:#aaa;width:40px;height:40px;"></div>
+            </div>
+            <div style="background:#444;width:80px;height:80px;display:flex;align-items:center;justify-content:center;">
+              <div style="background:#aaa;width:40px;height:40px;"></div>
+            </div>
+          </div>
+          <p style="font-size:0.65rem;color:#888;">Els dos quadrats interiors són exactament del mateix color.</p>
+        </div>
+
+        <h3>Profunditat i perspectiva</h3>
+        <p>Tot i que la retina és bidimensional, percebem el món en tres dimensions gràcies a una sèrie de <strong>indicadors de profunditat</strong>:</p>
+        <div class="tag-list">
+          <span class="tag">Perspectiva lineal</span>
+          <span class="tag">Superposició</span>
+          <span class="tag">Gradient de textura</span>
+          <span class="tag">Perspectiva aèria</span>
+          <span class="tag">Paral·laxi de moviment</span>
+          <span class="tag">Ombres i llum</span>
+          <span class="tag">Visió binocular</span>
+        </div>
+
+        <h3>Il·lusions visuals i limitacions perceptives</h3>
+        <p>Les il·lusions òptiques (Müller-Lyer, Ponzo, il·lusió de Müller, il·lusió de la lluna...) demostren que el sistema visual té <strong>biaixos</strong> i <strong>dreceres cognitives</strong> (heurístiques) que normalment ens ajuden però que en condicions especials ens enganyen.</p>
+        <p>El disseny gràfic i la comunicació visual poden aprofitar o combatre aquestes tendències perceptives per guiar l'atenció del receptor.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EL VIATGE DE L'HEROI -->
+<div class="modal-overlay" id="modal-heroe" style="--modal-accent: #c4893a">
+  <div class="modal">
+    <div class="modal-close">
+      <span style="font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;color:#c4893a">06 — El Viatge de l'Heroi</span>
+      <button class="modal-close-btn" onclick="closeModal('heroe')">✕ Tancar</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-section-tag">Mitologia · Narrativa · Psicologia</p>
+      <h2 class="modal-title">El Viatge de l'Heroi</h2>
+      <p class="modal-intro">Joseph Campbell, en el seu estudi comparatiu de les mitologies mundials, va identificar una estructura narrativa universal que apareix en totes les cultures i que ell va anomenar el <em>monomite</em> o viatge de l'heroi.</p>
+
+      <div class="modal-content">
+        <h3>Joseph Campbell i el monomite</h3>
+        <p><strong>Joseph Campbell</strong> (1904–1987) va publicar <em>The Hero with a Thousand Faces</em> el 1949, on argumentava que totes les grans narracions de la humanitat, dels mites grecs als contes populars, de la Bíblia als còmics, segueixen el mateix patró bàsic. Aquesta descoberta va influir profundament en el cinema i la ficció contemporanis.</p>
+
+        <p><strong>Christopher Vogler</strong>, dramaturg de Hollywood, va adaptar el model de Campbell al guió cinematogràfic, i el va popularitzar als anys 90 amb el seu llibre <em>The Writer's Journey</em>.</p>
+
+        <h3>Les 12 etapes del viatge</h3>
+        <div class="hero-journey">
+          <div class="journey-step"><span class="journey-icon">🏠</span><div class="journey-label">Món<br>ordinari</div></div>
+          <div class="journey-step"><span class="journey-icon">📢</span><div class="journey-label">Crida a<br>l'aventura</div></div>
+          <div class="journey-step"><span class="journey-icon">🚫</span><div class="journey-label">Rebuig<br>de la crida</div></div>
+          <div class="journey-step"><span class="journey-icon">🧙</span><div class="journey-label">Trobada<br>amb el mentor</div></div>
+          <div class="journey-step"><span class="journey-icon">🚪</span><div class="journey-label">Creuament<br>del llindar</div></div>
+          <div class="journey-step"><span class="journey-icon">⚔️</span><div class="journey-label">Proves i<br>aliats</div></div>
+          <div class="journey-step"><span class="journey-icon">🏔️</span><div class="journey-label">Acosta-<br>ment</div></div>
+          <div class="journey-step"><span class="journey-icon">💀</span><div class="journey-label">La prova<br>suprema</div></div>
+          <div class="journey-step"><span class="journey-icon">✨</span><div class="journey-label">La<br>recompensa</div></div>
+          <div class="journey-step"><span class="journey-icon">🛣️</span><div class="journey-label">Camí<br>de tornada</div></div>
+          <div class="journey-step"><span class="journey-icon">🌅</span><div class="journey-label">La<br>resurrecció</div></div>
+          <div class="journey-step"><span class="journey-icon">🏆</span><div class="journey-label">Retorn<br>amb l'elixir</div></div>
+        </div>
+
+        <h3>Les tres fases principals</h3>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-step">Fase I</div>
+            <div class="timeline-title">La Partida (Separació)</div>
+            <div class="timeline-text">L'heroi viu en el seu món ordinari fins que rep una crida a l'aventura. Pot rebutjar-la inicialment, però gràcies a un mentor o una circumstància, acaba creuant el llindar cap al món especial de l'aventura.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-step">Fase II</div>
+            <div class="timeline-title">La Iniciació (Descens)</div>
+            <div class="timeline-text">Al món especial, l'heroi supera proves, guanya aliats i enemics, s'enfronta a la seva por màxima en la cova més profunda i aconsegueix la recompensa (el tresor, el coneixement, l'amor).</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-step">Fase III</div>
+            <div class="timeline-title">El Retorn (Ascens)</div>
+            <div class="timeline-text">L'heroi torna al món ordinari transformat. La resurrecció és l'última prova que demostra que ha canviat. Torna amb l'elixir: quelcom que beneficiarà el seu món.</div>
+          </div>
+        </div>
+
+        <div class="pull-quote">L'heroi amb mil cares és sempre, en el fons, la mateixa figura: la psique humana en el seu viatge cap a la maduresa.</div>
+
+        <h3>Aplicació contemporània</h3>
+        <p>Luke Skywalker (Star Wars), Simba (El Rei Lleó), Harry Potter, Frodo Baggins (El Senyor dels Anells), Neo (The Matrix)... Totes segueixen l'estructura del monomite. Però el viatge de l'heroi no és únicament per a ficció: s'aplica al <strong>storytelling de marca</strong>, als anuncis publicitaris, als discursos polítics i fins i tot a les narratives personals.</p>
+
+        <h3>Critiques i limitacions</h3>
+        <p>El model de Campbell ha estat criticat per ser massa <strong>androcèntric</strong> (centrat en l'heroi masculí) i per imposar una estructura occidental sobre tradicions culturals molt diverses. <strong>Maureen Murdock</strong> va proposar el "viatge de l'heroïna" com a model alternatiu que reflecteix millor les narratives femenines.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- INFOGRAFIES -->
+<div class="modal-overlay" id="modal-infografia" style="--modal-accent: #4ac4b8">
+  <div class="modal">
+    <div class="modal-close">
+      <span style="font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;color:#4ac4b8">07 — Infografies</span>
+      <button class="modal-close-btn" onclick="closeModal('infografia')">✕ Tancar</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-section-tag">Visualització · Dades · Disseny d'informació</p>
+      <h2 class="modal-title">Les Infografies</h2>
+      <p class="modal-intro">Una infografia és la representació visual d'informació, dades o coneixement amb l'objectiu de presentar-los de manera clara, atractiva i fàcil de comprendre. Combina text, imatge i disseny en una unitat comunicativa coherent.</p>
+
+      <div class="modal-content">
+        <h3>Per què funcionen les infografies?</h3>
+        <p>El cervell processa la informació visual <strong>60.000 vegades més ràpid</strong> que el text. El 90% de la informació que arriba al cervell és visual. Les infografies aprofiten aquesta capacitat per transmetre informació complexa de manera immediata i memorable.</p>
+
+        <div class="diagram">
+          <div class="diagram-label">// principis clau del disseny d'informació</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);">
+            <div style="background:var(--bg);padding:1rem;">
+              <div style="font-family:'Playfair Display',serif;font-size:1rem;color:#4ac4b8;margin-bottom:0.4rem">Claredat</div>
+              <div style="font-size:0.7rem;color:var(--ink2)">La informació ha de ser entenedora sense explicació addicional.</div>
+            </div>
+            <div style="background:var(--bg);padding:1rem;">
+              <div style="font-family:'Playfair Display',serif;font-size:1rem;color:#4ac4b8;margin-bottom:0.4rem">Jerarquia</div>
+              <div style="font-size:0.7rem;color:var(--ink2)">Els elements s'organitzen per importància, guiant la lectura.</div>
+            </div>
+            <div style="background:var(--bg);padding:1rem;">
+              <div style="font-family:'Playfair Display',serif;font-size:1rem;color:#4ac4b8;margin-bottom:0.4rem">Consistència</div>
+              <div style="font-size:0.7rem;color:var(--ink2)">Colors, tipografies i icones coherents al llarg de la peça.</div>
+            </div>
+            <div style="background:var(--bg);padding:1rem;">
+              <div style="font-family:'Playfair Display',serif;font-size:1rem;color:#4ac4b8;margin-bottom:0.4rem">Precisió</div>
+              <div style="font-size:0.7rem;color:var(--ink2)">Les dades han de ser correctes i les visualitzacions fidels.</div>
+            </div>
+          </div>
+        </div>
+
+        <h3>Tipologies d'infografies</h3>
+        <div class="rhetoric-grid">
+          <div class="rhetoric-item">
+            <div class="rhetoric-name">Estadística</div>
+            <div class="rhetoric-def">Visualitzar dades numèriques: barres, línies, pastís, treemap.</div>
+          </div>
+          <div class="rhetoric-item">
+            <div class="rhetoric-name">Procés</div>
+            <div class="rhetoric-def">Explicar seqüències i passos amb diagrames de flux.</div>
+          </div>
+          <div class="rhetoric-item">
+            <div class="rhetoric-name">Geogràfica</div>
+            <div class="rhetoric-def">Mapes amb dades superposades per mostrar distribució espacial.</div>
+          </div>
+          <div class="rhetoric-item">
+            <div class="rhetoric-name">Cronologia</div>
+            <div class="rhetoric-def">Mostrar l'evolució temporal d'un fet o fenomen.</div>
+          </div>
+          <div class="rhetoric-item">
+            <div class="rhetoric-name">Comparativa</div>
+            <div class="rhetoric-def">Confrontar dues o més realitats per destacar diferències.</div>
+          </div>
+          <div class="rhetoric-item">
+            <div class="rhetoric-name">Jeràrquica</div>
+            <div class="rhetoric-def">Representar estructures d'organització o classificació.</div>
+          </div>
+        </div>
+
+        <h3>Edward Tufte i la integritat visual</h3>
+        <p><strong>Edward Tufte</strong>, el gran teòric de la visualització de dades, va encunyar el concepte de <strong>chartjunk</strong>: tots els elements visuals d'una gràfica que no transmeten informació, que fan soroll. El seu principi: maximitzar el <em>data-ink ratio</em>, la proporció de tinta dedicada a les dades respecte al total.</p>
+        <p>Tufte alerta contra les manipulacions gràfiques: escales troncades, perspectives en 3D enganyoses, gràfics de pastís que distorsionen les proporcions...</p>
+
+        <div class="pull-quote">L'excel·lència en disseny gràfic consisteix en donar a l'espectador el major nombre d'idees en el menor temps, amb la menor tinta, en l'espai més petit.</div>
+
+        <h3>La infografia a l'era digital</h3>
+        <p>Les <strong>infografies interactives</strong> (D3.js, Flourish, Datawrapper) permeten al receptor explorar les dades activament, filtrar, fer zoom, animar transicions. Han transformat el periodisme de dades i la comunicació científica.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RETÒRICA -->
+<div class="modal-overlay" id="modal-retorica" style="--modal-accent: #e87ac4">
+  <div class="modal">
+    <div class="modal-close">
+      <span style="font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;color:#e87ac4">08 — Retòrica Visual</span>
+      <button class="modal-close-btn" onclick="closeModal('retorica')">✕ Tancar</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-section-tag">Persuasió · Figures · Publicitat</p>
+      <h2 class="modal-title">Retòrica Visual</h2>
+      <p class="modal-intro">La retòrica és l'art de la persuasió. Nascuda com a disciplina del discurs oral i escrit, les seves figures s'apliquen amb la mateixa eficàcia al llenguatge visual. La publicitat és el seu laboratori contemporani.</p>
+
+      <div class="modal-content">
+        <h3>Origen de la retòrica</h3>
+        <p><strong>Aristòtil</strong> va sistematitzar la retòrica clàssica identificant tres modes de persuasió: <strong>logos</strong> (argument racional), <strong>ethos</strong> (credibilitat de l'emissor) i <strong>pathos</strong> (apel·lació a les emocions del receptor). Els tres funcionen igual en la comunicació visual.</p>
+
+        <div class="diagram">
+          <div class="diagram-label">// triangle retòric d'Aristòtil</div>
+          <div style="text-align:center;padding:2rem 0;">
+            <div style="display:inline-flex;flex-direction:column;align-items:center;gap:1rem;">
+              <div style="background:var(--surface2);border:1px solid #e87ac4;padding:0.8rem 2rem;font-size:0.7rem;color:#e87ac4;letter-spacing:0.1em">LOGOS · Raó</div>
+              <div style="display:flex;gap:2rem;">
+                <div style="background:var(--surface2);border:1px solid var(--border);padding:0.8rem 1.5rem;font-size:0.7rem;color:var(--ink2);letter-spacing:0.1em">ETHOS · Credibilitat</div>
+                <div style="background:var(--surface2);border:1px solid var(--border);padding:0.8rem 1.5rem;font-size:0.7rem;color:var(--ink2);letter-spacing:0.1em">PATHOS · Emoció</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h3>Figures retòriques visuals</h3>
+
+        <div class="rhetoric-grid">
+          <div class="rhetoric-item">
+            <div class="rhetoric-name">Metàfora</div>
+            <div class="rhetoric-def">Una imatge representa una altra per semblança. Un home de negocis com a llop.</div>
+          </div>
+          <div class="rhetoric-item">
+            <div class="rhetoric-name">Metonímia</div>
+            <div class="rhetoric-def">Una part representa el tot. Una copa de vi per la festa.</div>
+          </div>
+          <div class="rhetoric-item">
+            <div class="rhetoric-name">Sinècdoque</div>
+            <div class="rhetoric-def">El tot per la part, o viceversa. Una bandera per un país.</div>
+          </div>
+          <div class="rhetoric-item">
+            <div class="rhetoric-name">Hipèrbole</div>
+            <div class="rhetoric-def">Exageració per emfatitzar. Un cotxe que vola a la publicitat.</div>
+          </div>
+          <div class="rhetoric-item">
+            <div class="rhetoric-name">Antítesi</div>
+            <div class="rhetoric-def">Contrast de dos elements oposats en la mateixa imatge.</div>
+          </div>
+          <div class="rhetoric-item">
+            <div class="rhetoric-name">Al·legoria</div>
+            <div class="rhetoric-def">Una narració visual sencera que simbolitza quelcom abstracte.</div>
+          </div>
+          <div class="rhetoric-item">
+            <div class="rhetoric-name">Ironia</div>
+            <div class="rhetoric-def">La imatge diu una cosa però vol dir la contrària.</div>
+          </div>
+          <div class="rhetoric-item">
+            <div class="rhetoric-name">Personificació</div>
+            <div class="rhetoric-def">Atribuir qualitats humanes a objectes o animals.</div>
+          </div>
+          <div class="rhetoric-item">
+            <div class="rhetoric-name">Repetició</div>
+            <div class="rhetoric-def">La reiteració d'un element visual per crear ritme o èmfasi.</div>
+          </div>
+          <div class="rhetoric-item">
+            <div class="rhetoric-name">Paràdoxa</div>
+            <div class="rhetoric-def">Imatges aparentment contradictòries que revelen una veritat.</div>
+          </div>
+        </div>
+
+        <div class="pull-quote">La publicitat és la retòrica de la societat de consum: persuadeix sense semblar que persuadeix.</div>
+
+        <h3>Retòrica i publicitat</h3>
+        <p>La publicitat moderna és un compendi de retòrica visual. <strong>Judith Williamson</strong> a <em>Decoding Advertisements</em> va analitzar com els anuncis construeixen ideologia: associen productes a valors socials (llibertat, amor, èxit) a través de figures retòriques visuals.</p>
+        <p>La <strong>propaganda</strong> política també ha usat massivament la retòrica visual, des dels cartells soviètics de Rodchenko fins als anuncis electorals contemporanis.</p>
+
+        <h3>La retòrica del disseny</h3>
+        <p>Els tipus de lletra comuniquen valors: serif evoca tradició i autoritat, sans-serif modernitat i accessibilitat. El blanc comunica luxe i respiració. L'espai negatiu pot ser tant o més eloqüent que els elements presents.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NARRATIVA -->
+<div class="modal-overlay" id="modal-narrativa" style="--modal-accent: #e8a84a">
+  <div class="modal">
+    <div class="modal-close">
+      <span style="font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;color:#e8a84a">09 — Narrativa Visual</span>
+      <button class="modal-close-btn" onclick="closeModal('narrativa')">✕ Tancar</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-section-tag">Narratologia · Cinema · Còmic · Fotografia</p>
+      <h2 class="modal-title">Narrativa Visual</h2>
+      <p class="modal-intro">La narrativa visual és l'art de contar històries a través d'imatges. Des de les pintures rupestres fins al cine contemporani, els humans sempre hem organitzat la nostra experiència en forma narrativa.</p>
+
+      <div class="modal-content">
+        <h3>Narratologia: la ciència del relat</h3>
+        <p><strong>Gérard Genette</strong> va sistematitzar l'anàlisi narrativa distingint entre historia (els esdeveniments), relat (com s'expliquen) i narració (l'acte de narrar). Aquesta distinció permet analitzar com una mateixa historia pot ser explicada de maneres molt diverses.</p>
+        <p><strong>Seymour Chatman</strong> va adaptar la narratologia al cinema, analitzant com el llenguatge cinematogràfic construeix el relat visual.</p>
+
+        <h3>Temps narratiu</h3>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-step">Eina narrativa</div>
+            <div class="timeline-title">Ordre (Anacronia)</div>
+            <div class="timeline-text"><strong>Analepsi</strong> (flashback): tornar al passat. <strong>Prolepsi</strong> (flashforward): avançar al futur. Alteren l'ordre cronològic per crear suspens, revelació o complexitat narrativa.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-step">Eina narrativa</div>
+            <div class="timeline-title">Durada</div>
+            <div class="timeline-text">El temps de la narració pot ser igual, major o menor que el temps de la historia. L'<strong>el·lipsi</strong> (saltarse temps) i el <strong>summari</strong> (comprimir temps) permeten controlar el ritme.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-step">Eina narrativa</div>
+            <div class="timeline-title">Freqüència</div>
+            <div class="timeline-text">Un evento pot narrar-se una vegada (singulat), diverses vegades (repetitiu) o un sol cop per referir-se a múltiples ocurrències (iteratiu).</div>
+          </div>
+        </div>
+
+        <h3>Punt de vista i focalització</h3>
+        <p>Genette distingueix entre el <strong>narrador</strong> (qui explica) i el <strong>focalizador</strong> (des del punt de vista de qui es veu). Al cinema, l'angle de càmera, l'altura, el moviment i la distància focal construeixen el punt de vista visual.</p>
+
+        <div class="rhetoric-grid">
+          <div class="rhetoric-item">
+            <div class="rhetoric-name">Focalització zero</div>
+            <div class="rhetoric-def">El narrador ho sap tot (omniscient). Plana grua, plana zenital.</div>
+          </div>
+          <div class="rhetoric-item">
+            <div class="rhetoric-name">Focalització interna</div>
+            <div class="rhetoric-def">La perspectiva d'un personatge. Plana subjectiva (POV).</div>
+          </div>
+          <div class="rhetoric-item">
+            <div class="rhetoric-name">Focalització externa</div>
+            <div class="rhetoric-def">Observador que veu des de fora sense accés a la ment del personatge.</div>
+          </div>
+        </div>
+
+        <h3>La narrativa del còmic</h3>
+        <p><strong>Scott McCloud</strong> a <em>Understanding Comics</em> va analitzar la narrativa del còmic com a sistema únic: la <strong>clausura</strong> és el procés pel qual el lector omple mentalment l'espai entre vinyetes (el <em>gutter</em>) i crea la narrativa. El còmic és el medium que necessita el lector més actiu.</p>
+
+        <div class="pull-quote">Al cinema veus la porta que s'obre i la cara de sorpresa. Al còmic, tu ets qui decideix el que hi ha darrere la porta.</div>
+
+        <h3>Narrativa i fotografia</h3>
+        <p>Una fotografia és un instant aturat del temps, però sempre evoca un <strong>abans</strong> i un <strong>després</strong>. Roland Barthes, a <em>La Chambre Claire</em>, va descriure el <strong>punctum</strong>: l'element d'una fotografia que "punxa" el receptor, que activa una resposta emocional personal i íntima. Diferent de l'<strong>studium</strong>: l'interès cultural i general que desperta la imatge.</p>
+
+        <h3>Storytelling transmèdia</h3>
+        <p><strong>Henry Jenkins</strong> ha teoritzat sobre la <strong>narrativa transmèdia</strong>: una historia única que es desplega en múltiples plataformes, cadascuna contribuint quelcom únic i propi al relat global. <em>Star Wars</em>, <em>Marvel</em>, <em>Game of Thrones</em>... funcionen com a mons narratius expandits.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+  let ringScale = 1, ringScaleTarget = 1;
+  const HALF_DOT = 4, HALF_RING = 16;
+
+  document.addEventListener('mousemove', e => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    cursor.style.transform = `translate3d(${mouseX - HALF_DOT}px, ${mouseY - HALF_DOT}px, 0)`;
+  });
+
+  function animateRing() {
+    ringX += (mouseX - HALF_RING - ringX) * 0.22;
+    ringY += (mouseY - HALF_RING - ringY) * 0.22;
+    ringScale += (ringScaleTarget - ringScale) * 0.18;
+    ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) scale(${ringScale})`;
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  document.querySelectorAll('a, button, .topic-card, .jak-node, .perc-circle, .rhetoric-item').forEach(el => {
+    el.addEventListener('mouseenter', () => { ringScaleTarget = 1.8; });
+    el.addEventListener('mouseleave', () => { ringScaleTarget = 1; });
+  });
+
+  // Appear on scroll
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.appear').forEach(el => observer.observe(el));
+
+  // Modal
+  function openModal(id) {
+    const m = document.getElementById('modal-' + id);
+    if (m) {
+      m.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+  }
+  function closeModal(id) {
+    const m = document.getElementById('modal-' + id);
+    if (m) {
+      m.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+  }
+
+  // Close on overlay click
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', e => {
+      if (e.target === overlay) {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+    });
+  });
+
+  // Escape key
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-overlay.open').forEach(m => {
+        m.classList.remove('open');
+        document.body.style.overflow = '';
+      });
+    }
+  });
+
+  // Animate bars when modal opens
+  const barObserver = new MutationObserver(() => {
+    document.querySelectorAll('.modal-overlay.open .info-bar-fill').forEach(bar => {
+      const w = bar.style.width;
+      bar.style.width = '0';
+      setTimeout(() => bar.style.width = w, 100);
+    });
+  });
+  document.querySelectorAll('.modal-overlay').forEach(m => {
+    barObserver.observe(m, { attributes: true, attributeFilter: ['class'] });
+  });
+</script>
+</body>
+</html>
